@@ -135,3 +135,16 @@ html[data-cl-embedded][data-cl-on] * {
 html[data-cl-embedded][data-cl-on] *:hover {
   scrollbar-color: color-mix(in srgb, var(--cl-text) 22%, transparent) transparent;
 }
+
+/* Header cleanup: no "Calendar" label, no divider lines */
+html[data-cl-embedded][data-cl-on] [data-cl-hide] {
+  display: none !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-noline] {
+  border-top-color: transparent !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-noline]:not(:has(*)) {
+  background: transparent !important;
+}

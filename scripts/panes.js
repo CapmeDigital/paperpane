@@ -102,7 +102,7 @@
     let any = false;
     for (const p of document.querySelectorAll("[data-cl-pane]")) {
       const lift = side && panes.includes(p) ? Math.round(rect(p).top - rect(side).top) : 0;
-      if (lift > 0 && lift <= 40) {
+      if (lift > 0 && lift <= 80) {
         any = true;
         if (p.style.getPropertyValue("--cl-lift") !== lift + "px") p.style.setProperty("--cl-lift", lift + "px");
       } else if (p.style.getPropertyValue("--cl-lift")) p.style.removeProperty("--cl-lift");
@@ -169,6 +169,22 @@
   // ticked. In the full-page mail view it stays, because the back arrow lives
   // there. Gmail recalculates its pane heights on resize, so one is sent
   // after every change.
+  // The toolbar row also holds Gmail's view switch (≡▾) on the right. Mark the
+  // whole row while it is visible, so it can be hidden as one piece.
+  function markToolbarRow(list, read) {
+    const tb = document.querySelector('[gh="mtb"]');
+    if (!tb || !visible(tb) || !list) return;
+    const want = (read ? rect(read).right : rect(list).right) - rect(list).left;
+    let row = tb;
+    for (let n = tb.parentElement; n && n !== document.body; n = n.parentElement) {
+      const r = rect(n);
+      if (r.height > 90 || n.contains(list)) break;
+      row = n;
+      if (r.width >= want * 0.9) break;
+    }
+    for (const old of document.querySelectorAll("[data-cl-tbrow]")) if (old !== row) old.removeAttribute("data-cl-tbrow");
+    if (!row.hasAttribute("data-cl-tbrow")) row.setAttribute("data-cl-tbrow", "");
+  }
   const isSelected = () => !!document.querySelector('tr.zA.x7, tr.zA [role="checkbox"][aria-checked="true"]');
   function syncToolbar(split) {
     const root = document.documentElement;
@@ -192,18 +208,29 @@
   function markSections(list) {
     if (!list) return;
     const lw = rect(list).width;
-    const walker = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
-    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
-      if (!COUNT.test(t.nodeValue)) continue;
-      const el = t.parentElement;
-      if (!el || el.closest('[gh="mtb"], tr.zA, [data-cl-toolbar]')) continue;
+    const heads = new Set();
+    for (const el of list.querySelectorAll("div, span")) {
+      if (el.childElementCount > 4 || el.closest('[gh="mtb"], tr.zA, [data-cl-tbrow]')) continue;
+      const text = el.textContent;
+      if (text.length > 40 || !COUNT.test(text)) continue;
+      if (el.parentElement && COUNT.test(el.parentElement.textContent) && el.parentElement.childElementCount <= 4) continue;
       let head = el;
       while (head.parentElement && head.parentElement !== list && rect(head).width < lw * 0.85) head = head.parentElement;
       const h = rect(head).height;
       if (h < 24 || h > 110) continue;
-      if (!head.hasAttribute("data-cl-section")) head.setAttribute("data-cl-section", "");
+      heads.add(head);
       if (!el.hasAttribute("data-cl-seccount")) el.setAttribute("data-cl-seccount", "");
     }
+    // Headers without a count (e.g. "Unread" when everything is read) share
+    // the class of a header that has one.
+    for (const head of [...heads]) {
+      const cls = typeof head.className === "string" && head.className.trim();
+      if (!cls) continue;
+      for (const twin of list.getElementsByClassName(cls)) {
+        if (twin.className === head.className && !twin.closest("tr.zA")) heads.add(twin);
+      }
+    }
+    for (const head of heads) if (!head.hasAttribute("data-cl-section")) head.setAttribute("data-cl-section", "");
   }
 
   // ---- Left app rail (Mail, Chat, Meet): Gmail's blue tint to theme grey ---
@@ -229,8 +256,15 @@
   }
   // Side panel header outside the Calendar frame: Google blue to theme text.
   function blueToText(side) {
+    const top = rect(side).top, sw = rect(side).width;
     for (const el of side.querySelectorAll("*")) {
-      if (el.tagName === "IFRAME" || el.hasAttribute("data-cl-blue")) continue;
+      if (el.tagName === "IFRAME") continue;
+      const r = rect(el);
+      if (r.width > 0 && r.top - top < 120) {
+        if (/^(kalender|calendar)$/i.test(el.textContent.trim()) && el.childElementCount === 0 && !el.hasAttribute("data-cl-hide")) el.setAttribute("data-cl-hide", "");
+        if (r.height <= 2 && r.width >= sw * 0.6 && !el.hasAttribute("data-cl-noline")) el.setAttribute("data-cl-noline", "");
+      }
+      if (el.hasAttribute("data-cl-blue")) continue;
       const m = /rgba?\((\d+), (\d+), (\d+)/.exec(getComputedStyle(el).color);
       if (m && +m[3] >= 150 && m[3] - m[1] >= 80 && m[3] - m[2] >= 30) el.setAttribute("data-cl-blue", "");
     }
@@ -270,6 +304,7 @@
     alignBottoms([split ? split.list : main, split ? split.read : null, side].filter(Boolean));
     found = { split: !!split, side: !!side };
     lastSplit = !!split;
+    if (!document.documentElement.hasAttribute("data-cl-tbhide")) markToolbarRow(split ? split.list : main, split ? split.read : null);
     syncToolbar(lastSplit);
     repaintPage();
     if (performance.now() - slowAt > 1000) {

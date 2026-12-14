@@ -214,8 +214,15 @@
         const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) || el.matches("svg, svg *, [role='button'], button, a");
         if (own) flag(el, "data-cl-blue");
       }
-      // A full-width band at the bottom with its own grey background.
       const r = el.getBoundingClientRect();
+      // Header area: the "Calendar" label goes, divider lines go.
+      if (r.bottom < 230 && r.width > 0) {
+        if (/^(kalender|calendar|agenda)$/i.test(el.textContent.trim()) && el.childElementCount === 0) flag(el, "data-cl-hide");
+        const line = (parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== "none") || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== "none");
+        if (line && r.width >= vw * 0.6 && !el.matches("button, [role='button'], input")) flag(el, "data-cl-noline");
+        if (r.height <= 2 && r.width >= vw * 0.6) flag(el, "data-cl-noline");
+      }
+      // A full-width band at the bottom with its own grey background.
       if (r.width >= vw * 0.9 && r.height >= 36 && r.height <= 100 && r.bottom >= vh - 4 && r.top > vh * 0.6) {
         const bg = cs.backgroundColor;
         if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(255, 255, 255)") flag(el, "data-cl-foot");

@@ -676,7 +676,8 @@ html[data-cl-on][data-cl-nosender] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.
 /* ---------- v0.8.1 ---------- */
 
 /* Toolbar only while mails are selected (setting in the popup) */
-html[data-cl-on][data-cl-tbhide] [gh="mtb"] {
+html[data-cl-on][data-cl-tbhide] [gh="mtb"],
+html[data-cl-on][data-cl-tbhide] [data-cl-tbrow] {
   display: none !important;
 }
 
@@ -725,4 +726,11 @@ html[data-cl-on][data-cl-lift]:not([data-cl-joined]) [data-cl-pane="list"] {
 html[data-cl-on][data-cl-lift]:not([data-cl-joined]) [data-cl-pane="read"] {
   clip-path: inset(calc(-1 * var(--cl-lift, 0px)) 5px var(--cl-cut, 6px) 5px round 16px);
   box-shadow: 0 calc(-1 * var(--cl-lift, 0px)) 0 0 var(--cl-bg) !important;
+}
+html[data-cl-on] [data-cl-pane="side"] [data-cl-hide] {
+  display: none !important;
+}
+html[data-cl-on] [data-cl-pane="side"] [data-cl-noline] {
+  background: transparent !important;
+  border-color: transparent !important;
 }
