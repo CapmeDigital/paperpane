@@ -202,9 +202,39 @@
     return b >= 150 && b - r >= 80 && b - g >= 30;
   };
   const flag = (el, name) => { if (!el.hasAttribute(name)) el.setAttribute(name, ""); };
+  // The row with "Today" and ⋮ folds away: ⋮ moves up next to the header
+  // icons (open, close) when they are in this frame, otherwise the row goes.
+  function foldTodayRow(today) {
+    const vw = window.innerWidth;
+    let row = today;
+    for (let n = today.parentElement; n && n !== document.body; n = n.parentElement) {
+      const r = n.getBoundingClientRect();
+      if (r.height > 80) break;
+      row = n;
+      if (r.width >= vw * 0.8) break;
+    }
+    if (row === today) return;
+    const rr = row.getBoundingClientRect();
+    const more = [...row.querySelectorAll("button, [role='button']")].find((b) => b !== today && !today.contains(b) && b.getBoundingClientRect().width > 0);
+    const icons = [...document.querySelectorAll("button, [role='button']")].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.width > 0 && r.width < 60 && r.bottom <= rr.top + 2 && r.left > vw * 0.55 && !row.contains(b);
+    });
+    if (more && icons.length) {
+      const first = icons.reduce((a, b) => (b.getBoundingClientRect().left < a.getBoundingClientRect().left ? b : a));
+      const f = first.getBoundingClientRect(), m = more.getBoundingClientRect();
+      more.style.setProperty("--cl-more-top", Math.round(f.top + (f.height - m.height) / 2) + "px");
+      more.style.setProperty("--cl-more-left", Math.round(f.left - m.width - 6) + "px");
+      flag(more, "data-cl-more");
+    }
+    flag(row, "data-cl-fold");
+  }
   function styleChrome() {
     for (const b of document.querySelectorAll("button, [role='button']")) {
-      if (isTodayButton(b) === b) flag(b, "data-cl-today");
+      if (isTodayButton(b) === b) {
+        flag(b, "data-cl-today");
+        if (!document.querySelector("[data-cl-fold]")) foldTodayRow(b);
+      }
     }
     const vw = window.innerWidth, vh = window.innerHeight;
     for (const el of document.body.querySelectorAll("*")) {

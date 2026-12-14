@@ -85,6 +85,8 @@
   // Give it the top of the cards: white pieces exactly above the list card and
   // the open-mail card, joined to them, so the toolbar reads as part of them.
   function findToolbar(list, read) {
+    // Hidden on purpose (nothing selected): there is no toolbar to join.
+    if (document.documentElement.hasAttribute("data-cl-tbhide")) return null;
     let tb = document.querySelector('[gh="mtb"]');
     if (!tb) {
       const box = [...document.querySelectorAll("[role='checkbox']")].find((c) => !c.closest("tr") && visible(c) && rect(c).bottom <= rect(list).top + 4);
@@ -179,8 +181,10 @@
     for (let n = tb.parentElement; n && n !== document.body; n = n.parentElement) {
       const r = rect(n);
       if (r.height > 90 || n.contains(list)) break;
+      // Climb to the outermost wrapper that holds only the toolbar row, so
+      // a fixed-height wrapper does not leave a gap behind.
+      if (r.width < want * 0.9 && row !== tb) break;
       row = n;
-      if (r.width >= want * 0.9) break;
     }
     for (const old of document.querySelectorAll("[data-cl-tbrow]")) if (old !== row) old.removeAttribute("data-cl-tbrow");
     if (!row.hasAttribute("data-cl-tbrow")) row.setAttribute("data-cl-tbrow", "");

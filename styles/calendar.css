@@ -148,3 +148,21 @@ html[data-cl-embedded][data-cl-on] [data-cl-noline] {
 html[data-cl-embedded][data-cl-on] [data-cl-noline]:not(:has(*)) {
   background: transparent !important;
 }
+
+/* "Today" row folded away; ⋮ sits next to the header icons */
+html[data-cl-embedded][data-cl-on] [data-cl-fold] {
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  overflow: visible !important;
+  visibility: hidden !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-fold] [data-cl-more] {
+  visibility: visible !important;
+  position: fixed !important;
+  top: var(--cl-more-top) !important;
+  left: var(--cl-more-left) !important;
+  z-index: 10 !important;
+}
