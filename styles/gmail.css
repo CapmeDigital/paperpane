@@ -1,0 +1,674 @@
+/* Clean Light for Gmail, minimal edition: visual changes only.
+   Every rule starts with html[data-cl-on], so the switch in the toolbar popup
+   turns the whole look on and off. If Google renames one of Gmail's short
+   class names, only that rule stops applying; the popup shows what is found. */
+
+@font-face {
+  font-family: "CL Inter";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Theme colours live in styles/themes.css */
+
+/* Font everywhere in Gmail's own interface; icons and email content keep theirs */
+html[data-cl-on] body,
+html[data-cl-on] body :is(div, span, td, th, a, button, input, textarea, h1, h2, h3, h4, p, li, label, b, strong, em):not([class*="icon"]):not([class*="material"]):not([class*="symbol"]):not(.a3s *):not(.a3s) {
+  font-family: var(--cl-font) !important;
+  letter-spacing: normal;
+}
+
+/* Grey page, white cards */
+html[data-cl-on],
+html[data-cl-on] [data-cl-page] {
+  background-color: var(--cl-page) !important;
+}
+html[data-cl-on] body {
+  background: var(--cl-page) !important;
+  color: var(--cl-text);
+}
+html[data-cl-on] header[role="banner"],
+html[data-cl-on] div[role="navigation"] {
+  background-color: transparent !important;
+}
+html[data-cl-on] div[role="main"] {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Three cards: mail list, open mail, side panel. scripts/panes.js finds them
+   by position. clip-path draws the gap and the rounded corners without
+   changing any of Gmail's sizes. */
+html[data-cl-on] [data-cl-clear] {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+html[data-cl-on] [data-cl-pane] {
+  background: var(--cl-bg) !important;
+  box-shadow: none !important;
+  clip-path: inset(5px 5px var(--cl-cut, 6px) 5px round 16px);
+}
+html[data-cl-on] [data-cl-pane="list"] {
+  clip-path: inset(0 5px var(--cl-cut, 6px) 0 round 16px);
+}
+html[data-cl-on] [data-cl-pane="read"] {
+  clip-path: inset(0 5px var(--cl-cut, 6px) 5px round 16px);
+}
+/* Icon strip on the far right: no background of its own */
+html[data-cl-on] [data-cl-rail],
+html[data-cl-on] [data-cl-rail] :is(div, ul, li, nav):not([role="button"]):not([role="tab"]):not([aria-selected="true"]) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* Toolbar joined to the cards: square top corners on the panes, the toolbar
+   pieces above them carry the rounded top. */
+html[data-cl-on][data-cl-joined] [data-cl-pane="list"] {
+  clip-path: inset(0 5px var(--cl-cut, 6px) 0 round 0 0 16px 16px);
+}
+html[data-cl-on][data-cl-joined] [data-cl-pane="read"] {
+  clip-path: inset(0 5px var(--cl-cut, 6px) 5px round 0 0 16px 16px);
+}
+html[data-cl-on][data-cl-joined] [data-cl-toolbar] {
+  position: relative !important;
+  isolation: isolate;
+  background-color: transparent !important;
+}
+html[data-cl-on][data-cl-joined] [data-cl-toolbar]::before,
+html[data-cl-on][data-cl-joined] [data-cl-toolbar]::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--cl-up, 0px));
+  bottom: calc(-1 * var(--cl-gap, 0px) - 1px);
+  z-index: -1;
+  background: var(--cl-bg);
+  border-radius: 16px 16px 0 0;
+  pointer-events: none;
+}
+html[data-cl-on][data-cl-joined] [data-cl-toolbar]::before {
+  left: var(--cl-l1, 0px);
+  width: var(--cl-w1, 0px);
+}
+html[data-cl-on][data-cl-joined] [data-cl-toolbar]::after {
+  left: var(--cl-l2, 0px);
+  width: var(--cl-w2, 0px);
+}
+html[data-cl-on] [data-cl-pane="side"] {
+  clip-path: inset(0 0 var(--cl-cut, 6px) 5px round 16px);
+}
+
+/* Search: white field on the grey page */
+html[data-cl-on] form[role="search"] {
+  border-radius: 12px !important;
+  background: var(--cl-field) !important;
+  box-shadow: none !important;
+}
+html[data-cl-on] form[role="search"]:focus-within {
+  background: var(--cl-field) !important;
+  box-shadow: 0 0 0 1.5px var(--cl-accent) !important;
+}
+
+/* Compose: solid black */
+html[data-cl-on] .T-I.T-I-KE.L3 {
+  border-radius: 10px !important;
+  background: var(--cl-accent) !important;
+  color: var(--cl-on-accent) !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+html[data-cl-on] .T-I.T-I-KE.L3 :is(span, div) {
+  color: var(--cl-on-accent) !important;
+}
+/* The pencil icon follows the button text colour */
+html[data-cl-on] .T-I.T-I-KE.L3::before,
+html[data-cl-on] .T-I.T-I-KE.L3 :is(svg, img, [class*="icon"]) {
+  filter: brightness(0) invert(1) !important;
+}
+html[data-cl-on] .T-I.T-I-KE.L3:hover {
+  background: var(--cl-accent-hover) !important;
+}
+
+/* Navigation: quiet, active item in soft grey */
+html[data-cl-on] .aim .TO {
+  border-radius: 8px !important;
+}
+html[data-cl-on] .aim .TO.nZ {
+  background: var(--cl-soft) !important;
+}
+html[data-cl-on] .aim .TO.nZ :is(.nU, .bsU, a) {
+  color: var(--cl-text) !important;
+  font-weight: 600 !important;
+}
+
+/* Category tabs */
+html[data-cl-on] [role="tab"][aria-selected="true"] {
+  color: var(--cl-text) !important;
+}
+
+/* ---------- Mail list ---------- */
+
+html[data-cl-on] tr.zA {
+  --cl-row: var(--cl-bg);
+  background: var(--cl-row) !important;
+  border-bottom: none !important;
+  /* Paint the row colour a little past the right edge, up to the card edge */
+  box-shadow: 16px 0 0 var(--cl-row) !important;
+  position: relative;
+}
+html[data-cl-on] tr.zA::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: -16px;
+  bottom: 0;
+  height: 1px;
+  background: var(--cl-line);
+  pointer-events: none;
+}
+html[data-cl-on] tr.zA.yO {
+  --cl-row: var(--cl-read);
+}
+html[data-cl-on] tr.zA:hover {
+  --cl-row: var(--cl-hover);
+}
+/* Checked rows */
+html[data-cl-on] tr.zA.x7 {
+  --cl-row: var(--cl-soft);
+}
+/* The mail that is open in the reading pane */
+html[data-cl-on] tr.zA.zA:is([data-cl-open], .btb, [aria-selected="true"]) {
+  --cl-row: var(--cl-open);
+  box-shadow: inset 3px 0 0 var(--cl-accent), 16px 0 0 var(--cl-row) !important;
+}
+html[data-cl-on] tr.zA.zA:is([data-cl-open], .btb, [aria-selected="true"]) .bog {
+  color: var(--cl-text) !important;
+}
+html[data-cl-on] tr.zA .bog {
+  color: var(--cl-read-text) !important;
+  font-weight: 400 !important;
+}
+html[data-cl-on] tr.zA :is(.yW, .yW *, .xW, .xW span) {
+  color: var(--cl-read-meta) !important;
+  font-weight: 400 !important;
+}
+html[data-cl-on] tr.zA.zE .bog {
+  color: var(--cl-text) !important;
+  font-weight: 600 !important;
+}
+html[data-cl-on] tr.zA.zE .yW {
+  color: var(--cl-text) !important;
+}
+
+/* Three lines per mail: sender and time, subject, preview.
+   Built on flexbox, which Gmail itself uses for rows next to the reading pane.
+   Only rows that have the expected cells get this layout. */
+html[data-cl-on] table:has(> tbody > tr.zA.zA > td.yX ~ td.a4W ~ td.xW),
+html[data-cl-on] table:has(> tbody > tr.zA.zA > td.yX ~ td.a4W ~ td.xW) > tbody {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+html[data-cl-on] table:has(> tbody > tr.zA) > colgroup {
+  display: none !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) {
+  display: flex !important;
+  width: 100% !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  position: relative !important;
+  height: auto !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+  padding: 12px 16px 12px 48px !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td {
+  display: none !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td:is(.oZ-x3, .yX, .a4W, .xW, .bq4) {
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  overflow: hidden !important;
+}
+/* Checkbox on the left, centred over the three lines; no star */
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.oZ-x3 {
+  position: absolute !important;
+  left: 16px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  overflow: visible !important;
+}
+/* Line 1: sender, time on the right */
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX {
+  order: 1 !important;
+  flex: 1 1 0 !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX .afn {
+  display: none !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX .yW {
+  display: block !important;
+  width: auto !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) :is(.yW, .yW *) {
+  font-size: 13.5px !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.xW {
+  order: 2 !important;
+  flex: 0 0 auto !important;
+  margin-left: 0 !important;
+  text-align: left !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) :is(.xW, .xW span) {
+  font-size: 12px !important;
+}
+/* Lines 2 and 3: subject, then the preview */
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W {
+  order: 3 !important;
+  flex: 0 0 100% !important;
+  margin-top: 3px !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W :is(.a4X, .xS) {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  overflow: hidden !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W .xT {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W :is(.y6, .y2) {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) .bog {
+  font-size: 14px !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) .y2 {
+  font-size: 13px !important;
+  color: var(--cl-muted) !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) .y2 .Zt {
+  display: none !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W .aKS {
+  display: none !important;
+}
+
+/* Hover actions: only on hover, on the second line, at the right */
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.bq4 {
+  position: absolute !important;
+  right: 10px !important;
+  top: auto !important;
+  bottom: 8px !important;
+  transform: none !important;
+  overflow: visible !important;
+  visibility: hidden !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW):hover > td.bq4 {
+  visibility: visible !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.bq4 .bqY {
+  display: flex !important;
+  align-items: center !important;
+  height: 20px !important;
+  margin: 0 !important;
+  background: var(--cl-row) !important;
+  box-shadow: -14px 0 10px var(--cl-row) !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.bq4 .bqX {
+  margin: 0 2px !important;
+}
+
+/* Small black dot before the subject of unread mail */
+html[data-cl-on] tr.zA.zE .bog::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--cl-accent);
+  vertical-align: 2px;
+}
+
+/* Date headers: just a quiet label with space above */
+html[data-cl-on] tr.zA[data-cl-first] {
+  position: relative !important;
+}
+html[data-cl-on] tr.zA[data-cl-first] > td {
+  padding-top: 38px !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW)[data-cl-first] {
+  padding-top: 49px !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW)[data-cl-first] > td {
+  padding-top: 0 !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW)[data-cl-first] > td.oZ-x3 {
+  top: calc(50% + 19px) !important;
+}
+html[data-cl-on] tr.zA[data-cl-first]::before {
+  content: attr(data-cl-day) "\00a0\00a0" attr(data-cl-count);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 38px;
+  box-sizing: border-box;
+  padding: 16px 0 0 16px;
+  background: var(--cl-band);
+  border-bottom: 1px solid var(--cl-line);
+  font: 600 11.5px/1 var(--cl-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cl-muted);
+  pointer-events: none;
+}
+
+/* ---------- Open mail ---------- */
+html[data-cl-on] h2.hP {
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--cl-text) !important;
+}
+html[data-cl-on] .a3s {
+  line-height: 1.6 !important;
+}
+html[data-cl-on] .ams {
+  border-radius: 10px !important;
+}
+
+/* ---------- Quick folders next to the search bar ---------- */
+#cl-quick {
+  display: none;
+}
+html[data-cl-on] #cl-quick {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: fixed;
+  z-index: 2147483000;
+  pointer-events: auto;
+  height: 36px;
+  font-family: var(--cl-font);
+}
+html[data-cl-on] #cl-quick .cl-chip {
+  cursor: pointer;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--cl-field);
+  color: var(--cl-text);
+  font: 500 13px/1 var(--cl-font);
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-cl-on] #cl-quick .cl-chip:hover {
+  background: var(--cl-soft);
+  color: var(--cl-text);
+}
+html[data-cl-on] #cl-quick .cl-chip[aria-current="page"] {
+  background: var(--cl-accent);
+  color: var(--cl-on-accent);
+  font-weight: 600;
+}
+html[data-cl-on] #cl-quick .cl-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--cl-accent);
+  color: var(--cl-on-accent);
+  font: 600 11px/18px var(--cl-font);
+  text-align: center;
+}
+html[data-cl-on] #cl-quick .cl-chip[aria-current="page"] .cl-count {
+  background: var(--cl-on-accent);
+  color: var(--cl-accent);
+}
+html[data-cl-on] #cl-quick .cl-count[hidden] {
+  display: none;
+}
+
+/* "+" new email, left of the quick folders */
+html[data-cl-on] #cl-quick .cl-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 4px;
+  border: none;
+  border-radius: 10px;
+  background: var(--cl-accent);
+  color: var(--cl-on-accent);
+  cursor: pointer;
+}
+html[data-cl-on] #cl-quick .cl-plus:hover {
+  background: var(--cl-accent-hover);
+}
+html[data-cl-on] #cl-quick .cl-plus:focus-visible {
+  outline: 2px solid var(--cl-accent);
+  outline-offset: 2px;
+}
+/* Active folder uses the accent colour too */
+html[data-cl-on] #cl-quick .cl-chip[aria-current="page"] {
+  background: var(--cl-accent) !important;
+}
+
+/* ---------- New email in the centre card ----------
+   scripts/compose.js places Gmail's new-message window over the open-mail
+   card. Inner parts stretch to the card's width. */
+html[data-cl-on] [data-cl-compose] {
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  /* Same rounding as the card underneath; nothing shows outside it */
+  clip-path: inset(0 round 16px);
+  background: var(--cl-bg) !important;
+}
+
+/* The header bar gets its rounding from the card, not from Gmail */
+html[data-cl-on] [data-cl-compose] .nH.Hy.aXJ,
+html[data-cl-on] [data-cl-compose] .nH.Hy.aXJ * {
+  border-radius: 0 !important;
+}
+
+/* Compose area scrolls as one; the bars stay pinned to the bottom */
+html[data-cl-on] [data-cl-compose] [data-cl-compose-bar] {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 2 !important;
+  background-color: var(--cl-bg) !important;
+  padding-bottom: 12px !important;
+}
+
+/* Containers follow the window's width (auto keeps their own padding inside);
+   only the layout tables stretch to 100%. */
+html[data-cl-on] [data-cl-compose] :is(.nH, .aaZ, .M9, .aoI, .I5, form.bAs, .aoD) {
+  width: auto !important;
+  max-width: none !important;
+}
+html[data-cl-on] [data-cl-compose] :is(table.aoP, table.iN) {
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: fixed;
+}
+
+/* Unread: sender and subject in full colour and bold */
+html[data-cl-on] tr.zA.zA.zE :is(.yW, .yW *, .bog) {
+  color: var(--cl-text) !important;
+  font-weight: 600 !important;
+}
+
+/* Subject line: always full width, left-aligned, one line */
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W .xT > * {
+  flex: none !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  float: none !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W :is(.y6, .y6 *, .y2, .y2 *) {
+  white-space: nowrap !important;
+  text-align: left !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W .y6 > * {
+  display: inline !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+/* Full sender names: no cutting. Gmail shortens names in narrow lists; its
+   own name attribute holds the full one, which is shown instead. Long names
+   wrap rather than being cut. */
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX {
+  flex: 0 1 auto !important;
+  overflow: visible !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX .yW {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX :is(.yP, .zF)[name] {
+  font-size: 0 !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX :is(.yP, .zF)[name]::after {
+  content: attr(name);
+  font-size: 12px;
+}
+
+/* Line 1 (G with sender on top): small person icon, sender · time, quiet */
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX .yW {
+  display: inline !important;
+  padding: 0 !important;
+  background: none !important;
+  white-space: normal !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  background-color: var(--cl-read-meta);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3Cpath d='M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX :is(.yW, .yW *),
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) :is(.xW, .xW span) {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: var(--cl-read-meta) !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.xW::before {
+  content: "·";
+  margin: 0 6px;
+}
+/* Line 2: subject, medium weight; line 3: preview in grey */
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W {
+  margin-top: 4px !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) .bog {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: var(--cl-read-text) !important;
+}
+/* Unread: sender line in full colour, subject bold with the dot */
+html[data-cl-on] tr.zA.zA.zE:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX :is(.yW, .yW *) {
+  color: var(--cl-text) !important;
+  font-weight: 500 !important;
+}
+html[data-cl-on] tr.zA.zA.zE:has(> td.yX):has(> td.a4W):has(> td.xW) > td.yX::before {
+  background-color: var(--cl-text);
+}
+html[data-cl-on] tr.zA.zA.zE:has(> td.yX):has(> td.a4W):has(> td.xW) .bog {
+  color: var(--cl-text) !important;
+  font-weight: 600 !important;
+}
+
+/* Even rhythm: fixed line heights and the same 4px gap between all three lines */
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) {
+  align-items: center !important;
+  row-gap: 0 !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td:is(.yX, .xW),
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td:is(.yX, .xW) * {
+  line-height: 18px !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td:is(.yX, .xW) {
+  height: 18px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W {
+  margin-top: 4px !important;
+  line-height: 20px !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W .xT {
+  gap: 4px !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W :is(.y6, .y6 *) {
+  line-height: 20px !important;
+  height: auto !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W :is(.y2, .y2 *) {
+  line-height: 18px !important;
+  height: auto !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W :is(.a4X, .xS, .xT, .y6, .y2) {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Time on the far right of the sender line */
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.xW {
+  margin-left: auto !important;
+  padding-left: 12px !important;
+  text-align: right !important;
+}
+html[data-cl-on] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.xW::before {
+  content: none !important;
+}
+
+/* Option: hide the sender and time line (popup switch) */
+html[data-cl-on][data-cl-nosender] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td:is(.yX, .xW) {
+  display: none !important;
+}
+html[data-cl-on][data-cl-nosender] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W {
+  margin-top: 0 !important;
+}

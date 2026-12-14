@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clean Light for Gmail</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="../icons/icon32.png" width="24" height="24" alt="">
+  <h1>Clean Light</h1>
+  <label class="switch">
+    <input id="enabled" type="checkbox" role="switch" aria-label="Turn Clean Light on or off">
+    <span class="track"><span class="thumb"></span></span>
+  </label>
+</header>
+<p id="state" class="state">On</p>
+<section class="themes">
+  <h2>Theme</h2>
+  <div class="theme-group" role="radiogroup" aria-label="Theme">
+    <label class="theme"><input type="radio" name="theme" value="slate"><span class="sw" style="--a:#E3E8EE;--c:#1B222C"></span><span>Slate</span></label>
+    <label class="theme"><input type="radio" name="theme" value="graphite"><span class="sw" style="--a:#E7E8EA;--c:#111827"></span><span>Graphite</span></label>
+    <label class="theme"><input type="radio" name="theme" value="stone"><span class="sw" style="--a:#E7E5E2;--c:#292524"></span><span>Stone</span></label>
+    <label class="theme"><input type="radio" name="theme" value="navy"><span class="sw" style="--a:#E2E7EF;--c:#1E3A8A"></span><span>Navy</span></label>
+    <label class="theme"><input type="radio" name="theme" value="teal"><span class="sw" style="--a:#E0E8E8;--c:#0F4C4C"></span><span>Teal</span></label>
+    <label class="theme"><input type="radio" name="theme" value="paper"><span class="sw" style="--a:#EFEFEF;--c:#0A0A0A"></span><span>Paper</span></label>
+  </div>
+</section>
+<label class="option">
+  <span>Show sender and time line</span>
+  <span class="switch small"><input id="senderLine" type="checkbox" role="switch" aria-label="Show sender and time line"><span class="track"><span class="thumb"></span></span></span>
+</label>
+<label class="option">
+  <span>Write new emails in the centre card (experimental)</span>
+  <span class="switch small"><input id="composeInCard" type="checkbox" role="switch" aria-label="Write new emails in the centre card"><span class="track"><span class="thumb"></span></span></span>
+</label>
+<section>
+  <h2>Found on this Gmail page</h2>
+  <ul id="status"><li class="muted">Open a Gmail tab to see what is styled.</li></ul>
+</section>
+<button id="copy" class="copy" disabled>Copy layout info</button>
+<p id="copy-note" class="note">Only class names and sizes, never text from your emails.</p>
+<footer>Visual changes only. No mail content is read or sent.</footer>
+<script src="popup.js"></script>
+</body>
+</html>

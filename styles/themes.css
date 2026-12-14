@@ -1,0 +1,53 @@
+/* ---------- Themes ----------
+   Six quiet, business-like light palettes: tinted grey page, white cards,
+   one dark accent. Slate is the default. Text and accent keep at least 4.5:1
+   contrast on white. */
+html[data-cl-on] {
+  --cl-bg: #FFFFFF; --cl-field: #FFFFFF; --cl-on-accent: #FFFFFF;
+  --cl-page: #E3E8EE;  --cl-text: #1B222C;  --cl-muted: #667180; --cl-line: #E7ECF2;
+  --cl-soft: #F1F4F8;  --cl-hover: #F3F6FA; --cl-read: #F7F9FB;
+  --cl-open: #E8EDF4;  --cl-band: #F4F6F9;
+  --cl-read-text: #2F3844; --cl-read-meta: #56606C;
+  --cl-accent: #1B222C; --cl-accent-hover: #2A3340;
+  --cl-font: "CL Inter", -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+}
+/* Graphite: neutral grey, near-black accent */
+html[data-cl-on][data-cl-theme="graphite"] {
+  --cl-page: #E7E8EA;  --cl-text: #111827;  --cl-muted: #6B7280; --cl-line: #ECEDEF;
+  --cl-soft: #F3F4F6;  --cl-hover: #F6F7F8; --cl-read: #F9FAFB;
+  --cl-open: #ECEDF0;  --cl-band: #F5F6F7;
+  --cl-read-text: #2D3340; --cl-read-meta: #5B616E;
+  --cl-accent: #111827; --cl-accent-hover: #262D3B;
+}
+/* Stone: warm grey, espresso accent */
+html[data-cl-on][data-cl-theme="stone"] {
+  --cl-page: #E7E5E2;  --cl-text: #1C1917;  --cl-muted: #6F6A64; --cl-line: #EDEBE8;
+  --cl-soft: #F5F4F2;  --cl-hover: #F7F6F4; --cl-read: #FAF9F8;
+  --cl-open: #EEECE9;  --cl-band: #F6F5F3;
+  --cl-read-text: #33302C; --cl-read-meta: #625D57;
+  --cl-accent: #292524; --cl-accent-hover: #3B3633;
+}
+/* Navy: cool grey, deep navy accent */
+html[data-cl-on][data-cl-theme="navy"] {
+  --cl-page: #E2E7EF;  --cl-text: #111C33;  --cl-muted: #5F6B80; --cl-line: #E6EBF2;
+  --cl-soft: #F0F3F8;  --cl-hover: #F3F6FA; --cl-read: #F8FAFC;
+  --cl-open: #E5EBF5;  --cl-band: #F2F5F9;
+  --cl-read-text: #26324A; --cl-read-meta: #56627A;
+  --cl-accent: #1E3A8A; --cl-accent-hover: #1A3175;
+}
+/* Teal: a quiet nod to Aqua Splash, the 2027 colour, as a deep teal accent */
+html[data-cl-on][data-cl-theme="teal"] {
+  --cl-page: #E0E8E8;  --cl-text: #102627;  --cl-muted: #5B6E6F; --cl-line: #E5EDED;
+  --cl-soft: #F0F5F5;  --cl-hover: #F3F7F7; --cl-read: #F8FAFA;
+  --cl-open: #E3EDED;  --cl-band: #F2F6F6;
+  --cl-read-text: #253A3B; --cl-read-meta: #556869;
+  --cl-accent: #0F4C4C; --cl-accent-hover: #0B3B3B;
+}
+/* Paper: almost white page, pure black accent, highest contrast */
+html[data-cl-on][data-cl-theme="paper"] {
+  --cl-page: #EFEFEF;  --cl-text: #0A0A0A;  --cl-muted: #666666; --cl-line: #EDEDED;
+  --cl-soft: #F5F5F5;  --cl-hover: #F7F7F7; --cl-read: #FAFAFA;
+  --cl-open: #EEEEEE;  --cl-band: #F6F6F6;
+  --cl-read-text: #2A2A2A; --cl-read-meta: #5C5C5C;
+  --cl-accent: #0A0A0A; --cl-accent-hover: #262626;
+}

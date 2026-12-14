@@ -1,0 +1,87 @@
+/* Clean Light for Gmail, minimal edition: Calendar side panel inside Gmail.
+   Every rule is scoped to html[data-cl-embedded][data-cl-on], so
+   calendar.google.com itself keeps its normal look. */
+
+@font-face {
+  font-family: "CL Inter";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+html[data-cl-embedded][data-cl-on] body,
+html[data-cl-embedded][data-cl-on] body :is(div, span, a, button, h1, h2, h3, li, p, label):not([class*="icon"]):not([class*="material"]):not([class*="symbol"]) {
+  font-family: "CL Inter", -apple-system, "Segoe UI", Roboto, system-ui, sans-serif !important;
+  letter-spacing: normal;
+}
+
+html[data-cl-embedded][data-cl-on] body {
+  background: var(--cl-bg) !important;
+  color: var(--cl-text);
+}
+
+/* Day headings */
+html[data-cl-embedded][data-cl-on] [role="heading"] {
+  color: var(--cl-muted) !important;
+  font-weight: 500 !important;
+}
+
+/* Event chips: no background, just a rounded bar in the event's own colour */
+html[data-cl-embedded][data-cl-on] [data-cl-chip] {
+  position: relative !important;
+  background: transparent !important;
+  color: var(--cl-text) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-left: 14px !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-chip] * {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: inherit !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-chip] > * + *,
+html[data-cl-embedded][data-cl-on] [data-cl-chip] :is(span, div) + :is(span, div) {
+  color: var(--cl-muted) !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-chip]::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 3px;
+  bottom: 3px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--cl-ev, var(--cl-text));
+}
+html[data-cl-embedded][data-cl-on] [data-cl-chip]:hover {
+  background: var(--cl-hover) !important;
+  border-radius: 8px !important;
+}
+
+/* Buttons such as Today */
+html[data-cl-embedded][data-cl-on] button,
+html[data-cl-embedded][data-cl-on] [role="button"]:not([data-cl-chip]) {
+  border-radius: 10px !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-chip] > * > :first-child,
+html[data-cl-embedded][data-cl-on] [data-cl-chip] > * > :first-child * {
+  font-weight: 500 !important;
+  color: var(--cl-text) !important;
+}
+
+/* Past events and past days: faint, still there */
+html[data-cl-embedded][data-cl-on] [data-cl-past] {
+  opacity: 0.38 !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-chip][data-cl-past]::before {
+  filter: grayscale(1);
+}
+
+/* Room below the last day, so the agenda can put today at the top */
+html[data-cl-embedded][data-cl-on] [data-cl-scroller]::after {
+  content: "";
+  display: block;
+  height: 85vh;
+}
