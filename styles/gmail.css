@@ -796,3 +796,20 @@ html[data-cl-on] [data-cl-filter]:hover {
 html[data-cl-on] [data-cl-bandlink] {
   color: var(--cl-text) !important;
 }
+
+/* Toolbar space left over above the notice (Spam, search) */
+html[data-cl-on][data-cl-tbhide] [data-cl-gap] {
+  display: none !important;
+}
+html[data-cl-on][data-cl-tbhide] [data-cl-pull] {
+  margin-top: calc(-1 * var(--cl-pull, 0px)) !important;
+}
+html[data-cl-on][data-cl-tbhide] [data-cl-inline] {
+  justify-content: flex-end !important;
+  text-align: right !important;
+  padding-right: 12px !important;
+  pointer-events: none;
+}
+html[data-cl-on][data-cl-tbhide] [data-cl-inline] :is(a, [role="link"], [role="button"], span[tabindex]) {
+  pointer-events: auto;
+}

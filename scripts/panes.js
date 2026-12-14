@@ -102,8 +102,11 @@
   function liftPanes(panes, side) {
     const root = document.documentElement;
     let any = false;
+    // Not where filter chips or a notice sit above the cards (Spam, search).
+    const band = [...document.querySelectorAll("[data-cl-filter], [data-cl-notice]")].filter(visible);
     for (const p of document.querySelectorAll("[data-cl-pane]")) {
-      const lift = side && panes.includes(p) ? Math.round(rect(p).top - rect(side).top) : 0;
+      let lift = side && panes.includes(p) ? Math.round(rect(p).top - rect(side).top) : 0;
+      if (band.some((b) => rect(b).bottom <= rect(p).top + 2 && rect(b).top >= rect(p).top - lift - 2)) lift = 0;
       if (lift > 0 && lift <= 80) {
         any = true;
         if (p.style.getPropertyValue("--cl-lift") !== lift + "px") p.style.setProperty("--cl-lift", lift + "px");
@@ -357,6 +360,50 @@
         if (m && +m[3] >= 150 && m[3] - m[1] >= 80 && !b.hasAttribute("data-cl-bandlink")) b.setAttribute("data-cl-bandlink", "");
       }
     }
+    closeBandGap(l, right);
+  }
+
+  // With the toolbar hidden: hide the space Gmail keeps between the filter
+  // chips and the notice, then move the notice into the chips row on the
+  // right when it fits there (otherwise it just closes up under the chips).
+  function closeBandGap(l, right) {
+    const root = document.documentElement;
+    const notice = document.querySelector("[data-cl-notice]");
+    const chips = [...document.querySelectorAll("[data-cl-filter]")].filter(visible);
+    const reset = (el) => { el.removeAttribute("data-cl-pull"); el.removeAttribute("data-cl-inline"); el.style.removeProperty("--cl-pull"); };
+    for (const el of document.querySelectorAll("[data-cl-pull]")) if (!root.hasAttribute("data-cl-tbhide") || el !== notice) reset(el);
+    if (!root.hasAttribute("data-cl-tbhide") || !notice || !chips.length || notice.hasAttribute("data-cl-pull")) return;
+    const cTop = Math.min(...chips.map((c) => rect(c).top));
+    const from = Math.max(...chips.map((c) => rect(c).bottom));
+    const n = rect(notice), gap = n.top - from;
+    if (gap >= 28) {
+      const y = from + gap / 2, x = (l.left + right) / 2;
+      const empty = document.elementsFromPoint(x, y).find((el) => {
+        const r = rect(el);
+        return r.top >= from - 2 && r.bottom <= n.top + 2 && r.height > 16 && !el.textContent.trim() && !el.closest("[data-cl-pane]");
+      });
+      if (empty && !empty.hasAttribute("data-cl-gap")) {
+        empty.setAttribute("data-cl-gap", "");
+        requestAnimationFrame(() => { window.dispatchEvent(new Event("resize")); schedule(); });
+        return;
+      }
+    }
+    // Width of the notice's text, and the right end of the chips row
+    // (including links like "Advanced search").
+    const range = document.createRange(); range.selectNodeContents(notice);
+    const textW = range.getBoundingClientRect().width;
+    const rowEnd = Math.max(...[...chips, ...document.querySelectorAll("[data-cl-bandlink]")]
+      .filter((e) => visible(e) && !notice.contains(e) && Math.abs(rect(e).top - cTop) < 24).map((e) => rect(e).right));
+    const chipsMid = (cTop + from) / 2;
+    let pull = 0;
+    if (rowEnd + textW + 40 <= right - 8) {
+      pull = Math.round(n.top + n.height / 2 - chipsMid);
+      notice.setAttribute("data-cl-inline", "");
+    } else if (gap >= 28) pull = Math.round(gap - 12);
+    if (pull <= 0) return;
+    notice.style.setProperty("--cl-pull", pull + "px");
+    notice.setAttribute("data-cl-pull", "");
+    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   }
   let slowAt = 0;
 
