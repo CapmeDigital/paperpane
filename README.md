@@ -2,6 +2,8 @@
 
 [![Human test](https://gategoat.com/badges/-MBg8_1dvUvBqaVhR9H1rrzSqRUAT1kZ2Ooqr6f3wWs/badge.svg)](https://gategoat.com/badges/-MBg8_1dvUvBqaVhR9H1rrzSqRUAT1kZ2Ooqr6f3wWs)
 
+![Paperpane in the Slate theme: mail list, open mail and calendar agenda on three white cards](docs/screenshot.png)
+
 A calm, minimal look for Gmail.
 
 Paperpane is an open-source Chrome extension that gives Gmail a quieter, more
@@ -24,11 +26,20 @@ email content, makes no network requests and needs just one permission
   plus a + button for a new email.
 - Unread mails marked with a dot, the open mail highlighted, row actions shown
   only on hover.
+- Gmail's toolbar appears only while mails are selected (can be switched off).
+- Quiet section headers, a small checkmark when everything is read and an
+  envelope in empty folders.
 - A calmer Calendar agenda in the side panel: colour bars instead of filled
-  blocks, past events faded and today at the top.
+  blocks, past events faded, today's first event at the top and a tidy header.
+- A cleaner Spam and search view: filter chips as white pills, the notice
+  in line with them.
 - Six light themes: Slate, Graphite, Stone, Navy, Teal and Paper.
 - An on/off switch in the popup that applies instantly in every Gmail tab.
 - Experimental: write new emails in the centre card instead of the pop-up window.
+
+![All six themes: Slate, Graphite, Stone, Navy, Teal and Paper](docs/themes.png)
+
+The screenshots use invented demo content.
 
 ## Privacy
 
@@ -43,9 +54,10 @@ email content, makes no network requests and needs just one permission
 
 ## Install
 
-Paperpane is not in the Chrome Web Store yet. To install it from source:
+Paperpane is not in the Chrome Web Store yet. To install it:
 
-1. Download this repository (Code, Download ZIP) and unzip it somewhere it can stay.
+1. Download the zip from the latest [release](https://github.com/CapmeDigital/paperpane/releases/latest)
+   and unzip it somewhere it can stay.
 2. In Chrome, open `chrome://extensions`.
 3. Switch on Developer mode (top right).
 4. Click "Load unpacked" and choose the unzipped folder.
@@ -85,6 +97,7 @@ scripts/             Small content scripts (cards, date groups, quick folders,
                      compose, calendar, status)
 popup/               Settings popup
 fonts/               Inter variable font (SIL OFL 1.1)
+docs/                README screenshots (not part of the extension)
 ```
 
 All styling is scoped under `html[data-cl-on]`, so turning the extension off
