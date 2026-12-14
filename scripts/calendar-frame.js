@@ -131,8 +131,12 @@
       // Room below the last day, so today can always reach the top.
       if (!box.hasAttribute("data-cl-scroller")) box.setAttribute("data-cl-scroller", "");
       const heading = label.closest("[role='columnheader']") || label;
-      const offset = heading.getBoundingClientRect().top - box.getBoundingClientRect().top;
-      box.scrollTop += offset - 6;
+      // The date picker above already names the day at the top, so the list
+      // starts with that day's first event instead of its heading.
+      const chip = [...document.querySelectorAll(CHIP)].find((c) => heading.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const target = chip && chip.getBoundingClientRect().top - heading.getBoundingClientRect().top < 200 ? chip : heading;
+      const offset = target.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      box.scrollTop += offset - (target === chip ? 10 : 6);
     } else {
       label.scrollIntoView({ block: "start" });
     }
@@ -220,16 +224,38 @@
       const r = b.getBoundingClientRect();
       return r.width > 0 && r.width < 60 && r.bottom <= rr.top + 2 && r.left > vw * 0.55 && !row.contains(b);
     });
-    if (more && icons.length) {
-      const first = icons.reduce((a, b) => (b.getBoundingClientRect().left < a.getBoundingClientRect().left ? b : a));
-      const f = first.getBoundingClientRect(), m = more.getBoundingClientRect();
-      more.style.setProperty("--cl-more-top", Math.round(f.top + (f.height - m.height) / 2) + "px");
-      more.style.setProperty("--cl-more-left", Math.round(f.left - m.width - 6) + "px");
-      flag(more, "data-cl-more");
-    }
     flag(row, "data-cl-fold");
+    if (more && icons.length) {
+      // Moved with a transform from where it ends up after folding, so a
+      // transformed ancestor cannot shift it.
+      const first = icons.reduce((a, b) => (b.getBoundingClientRect().left < a.getBoundingClientRect().left ? b : a));
+      flag(more, "data-cl-more");
+      more.style.setProperty("--cl-more-x", "0px");
+      more.style.setProperty("--cl-more-y", "0px");
+      const f = first.getBoundingClientRect(), m = more.getBoundingClientRect();
+      more.style.setProperty("--cl-more-x", Math.round(f.left - 8 - m.right) + "px");
+      more.style.setProperty("--cl-more-y", Math.round(f.top + f.height / 2 - (m.top + m.height / 2)) + "px");
+    }
+  }
+  // Day headings in the agenda take the font size and weight of the date
+  // shown at the top (the date picker).
+  function matchDayHeadings() {
+    let top = null;
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.childElementCount !== 0 || el.closest("[role='columnheader'], [data-cl-chip], [role='tooltip']")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height > 4 && r.top < 90 && parseDay(el.textContent.trim())) { top = el; break; }
+    }
+    if (!top) return;
+    const cs = getComputedStyle(top);
+    root.style.setProperty("--cl-day-fs", cs.fontSize);
+    root.style.setProperty("--cl-day-fw", cs.fontWeight);
+    for (const el of document.querySelectorAll("[role='columnheader'] *")) {
+      if (isDayLabel(el) && parseDay(el.textContent.trim())) flag(el, "data-cl-day");
+    }
   }
   function styleChrome() {
+    matchDayHeadings();
     for (const b of document.querySelectorAll("button, [role='button']")) {
       if (isTodayButton(b) === b) {
         flag(b, "data-cl-today");

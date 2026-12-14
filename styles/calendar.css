@@ -161,8 +161,14 @@ html[data-cl-embedded][data-cl-on] [data-cl-fold] {
 }
 html[data-cl-embedded][data-cl-on] [data-cl-fold] [data-cl-more] {
   visibility: visible !important;
-  position: fixed !important;
-  top: var(--cl-more-top) !important;
-  left: var(--cl-more-left) !important;
+  position: relative !important;
+  transform: translate(var(--cl-more-x, 0px), var(--cl-more-y, 0px)) !important;
   z-index: 10 !important;
+}
+
+/* Day headings in the agenda: same size and weight as the date at the top */
+html[data-cl-embedded][data-cl-on] [data-cl-day] {
+  font-size: var(--cl-day-fs, 15px) !important;
+  font-weight: var(--cl-day-fw, 500) !important;
+  color: var(--cl-text) !important;
 }
