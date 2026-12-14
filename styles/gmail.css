@@ -672,3 +672,57 @@ html[data-cl-on][data-cl-nosender] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.
 html[data-cl-on][data-cl-nosender] tr.zA.zA:has(> td.yX):has(> td.a4W):has(> td.xW) > td.a4W {
   margin-top: 0 !important;
 }
+
+/* ---------- v0.8.1 ---------- */
+
+/* Toolbar only while mails are selected (setting in the popup) */
+html[data-cl-on][data-cl-tbhide] [gh="mtb"] {
+  display: none !important;
+}
+
+/* Section headers (Unread, Everything else): small and quiet, so the date
+   bands carry the structure */
+html[data-cl-on] [data-cl-section],
+html[data-cl-on] [data-cl-section] :is(div, span, h2, h3, [role="heading"]) {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--cl-muted) !important;
+  letter-spacing: 0.01em !important;
+}
+html[data-cl-on] [data-cl-section] [data-cl-seccount],
+html[data-cl-on] [data-cl-section] [data-cl-seccount] * {
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+}
+html[data-cl-on] [data-cl-section] :is(svg, img) {
+  opacity: 0.7;
+}
+
+/* Left app rail: the active item in the theme's grey instead of Gmail blue */
+html[data-cl-on] [data-cl-tint] {
+  background-color: var(--cl-open) !important;
+}
+
+/* Scrollbars: thin, and only visible while the pointer is over the area */
+html[data-cl-on] * {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+html[data-cl-on] *:hover {
+  scrollbar-color: color-mix(in srgb, var(--cl-text) 22%, transparent) transparent;
+}
+
+/* Side panel header outside the Calendar frame: no Google blue */
+html[data-cl-on] [data-cl-pane="side"] [data-cl-blue] {
+  color: var(--cl-text) !important;
+}
+
+/* No toolbar: list and mail cards reach up to the side panel's top edge */
+html[data-cl-on][data-cl-lift]:not([data-cl-joined]) [data-cl-pane="list"] {
+  clip-path: inset(calc(-1 * var(--cl-lift, 0px)) 5px var(--cl-cut, 6px) 0 round 16px);
+  box-shadow: 0 calc(-1 * var(--cl-lift, 0px)) 0 0 var(--cl-bg) !important;
+}
+html[data-cl-on][data-cl-lift]:not([data-cl-joined]) [data-cl-pane="read"] {
+  clip-path: inset(calc(-1 * var(--cl-lift, 0px)) 5px var(--cl-cut, 6px) 5px round 16px);
+  box-shadow: 0 calc(-1 * var(--cl-lift, 0px)) 0 0 var(--cl-bg) !important;
+}

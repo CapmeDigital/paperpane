@@ -16,7 +16,10 @@
     ["Compose button", ".T-I.T-I-KE.L3"],
     ["Search bar", "form[role=\"search\"]"],
     ["Open mail text", ".a3s"],
-    ["Calendar side panel", "iframe[src*=\"calendar.google.com\"]"]
+    ["Calendar side panel", "iframe[src*=\"calendar.google.com\"]"],
+    ["Section headers", "[data-cl-section]"],
+    ["Left rail tint", "[data-cl-tint]"],
+    ["Toolbar hidden (nothing selected)", "html[data-cl-tbhide]"]
   ];
 
   function describe(el, depth, budget) {
@@ -91,7 +94,17 @@
       compose: composeInfo(),
       rowDisplay: row ? getComputedStyle(row).display : null,
       openMail: body ? ancestors(body, 14) : null,
-      searchParent: search ? ancestors(search, 4) : null
+      searchParent: search ? ancestors(search, 4) : null,
+      toolbar: (() => {
+        const tb = document.querySelector('[gh="mtb"]');
+        if (!tb) return null;
+        return { hidden: document.documentElement.hasAttribute("data-cl-tbhide"), parents: ancestors(tb, 5).map((a, i) => {
+          let n = tb; for (let k = 0; k < i; k++) n = n.parentElement;
+          return Object.assign(a, { h: Math.round(n.getBoundingClientRect().height), styleH: n.style.height || undefined });
+        }) };
+      })(),
+      sections: [...document.querySelectorAll("[data-cl-section]")].slice(0, 3).map((e) => describe(e, 3, { n: 20 })),
+      tint: [...document.querySelectorAll("[data-cl-tint]")].slice(0, 3).map((e) => describe(e, 1, { n: 4 }))
     };
   }
 

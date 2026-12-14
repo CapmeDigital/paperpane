@@ -194,12 +194,43 @@
     afterJump();
   }
 
+  // ---- Header and footer: no Google blue, a small Today pill ---------------
+  const isBlue = (c) => {
+    const m = /rgba?\((\d+), (\d+), (\d+)/.exec(c);
+    if (!m) return false;
+    const [r, g, b] = [+m[1], +m[2], +m[3]];
+    return b >= 150 && b - r >= 80 && b - g >= 30;
+  };
+  const flag = (el, name) => { if (!el.hasAttribute(name)) el.setAttribute(name, ""); };
+  function styleChrome() {
+    for (const b of document.querySelectorAll("button, [role='button']")) {
+      if (isTodayButton(b) === b) flag(b, "data-cl-today");
+    }
+    const vw = window.innerWidth, vh = window.innerHeight;
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.closest("[data-cl-chip], [role='tooltip']")) continue;
+      const cs = getComputedStyle(el);
+      if (isBlue(cs.color)) {
+        const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) || el.matches("svg, svg *, [role='button'], button, a");
+        if (own) flag(el, "data-cl-blue");
+      }
+      // A full-width band at the bottom with its own grey background.
+      const r = el.getBoundingClientRect();
+      if (r.width >= vw * 0.9 && r.height >= 36 && r.height <= 100 && r.bottom >= vh - 4 && r.top > vh * 0.6) {
+        const bg = cs.backgroundColor;
+        if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(255, 255, 255)") flag(el, "data-cl-foot");
+      }
+    }
+  }
+
   let scheduled = false;
+  let chromeAt = 0;
   function scan() {
     scheduled = false;
     const chips = document.querySelectorAll(CHIP);
     chips.forEach(mark);
     markPast();
+    if (Date.now() - chromeAt > 1500) { chromeAt = Date.now(); styleChrome(); }
     if (chips.length) { watchScroller(); jumpToToday(); }
     try {
       chrome.storage.local.set({
@@ -311,7 +342,9 @@
   }
   function layout() {
     const chip = document.querySelector(CHIP);
-    if (chip) return { chip: describe(chip, 3, { n: 40 }), parent: describe(chip.parentElement, 0, { n: 1 }) };
+    const marks = { blue: document.querySelectorAll("[data-cl-blue]").length, today: document.querySelectorAll("[data-cl-today]").length, foot: document.querySelectorAll("[data-cl-foot]").length };
+    const today = document.querySelector("[data-cl-today]");
+    if (chip) return { marks, todayBtn: today ? describe(today, 3, { n: 20 }) : null, chip: describe(chip, 3, { n: 40 }), parent: describe(chip.parentElement, 0, { n: 1 }) };
     return { body: describe(document.body, 7, { n: 160 }) };
   }
 

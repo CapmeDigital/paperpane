@@ -95,9 +95,24 @@
     }
     return tb && visible(tb) ? tb : null;
   }
+  // Without a toolbar the cards would start lower than the side panel card:
+  // they are drawn taller upwards instead (CSS: --cl-lift), so all tops match.
+  function liftPanes(panes, side) {
+    const root = document.documentElement;
+    let any = false;
+    for (const p of document.querySelectorAll("[data-cl-pane]")) {
+      const lift = side && panes.includes(p) ? Math.round(rect(p).top - rect(side).top) : 0;
+      if (lift > 0 && lift <= 40) {
+        any = true;
+        if (p.style.getPropertyValue("--cl-lift") !== lift + "px") p.style.setProperty("--cl-lift", lift + "px");
+      } else if (p.style.getPropertyValue("--cl-lift")) p.style.removeProperty("--cl-lift");
+    }
+    if (any) root.setAttribute("data-cl-lift", ""); else root.removeAttribute("data-cl-lift");
+  }
   function placeToolbar(list, read, side) {
     const tb = findToolbar(list, read);
     for (const old of document.querySelectorAll("[data-cl-toolbar]")) if (old !== tb) old.removeAttribute("data-cl-toolbar");
+    liftPanes(tb ? [] : [list, read].filter(Boolean), side);
     if (!tb) { document.documentElement.removeAttribute("data-cl-joined"); return; }
     const t = rect(tb), l = rect(list);
     const gap = Math.max(0, Math.round(l.top - t.bottom));
@@ -149,6 +164,79 @@
     }
   }
 
+  // ---- Toolbar only while mails are selected ------------------------------
+  // With the setting on, Gmail's action toolbar is hidden while no mail is
+  // ticked. In the full-page mail view it stays, because the back arrow lives
+  // there. Gmail recalculates its pane heights on resize, so one is sent
+  // after every change.
+  const isSelected = () => !!document.querySelector('tr.zA.x7, tr.zA [role="checkbox"][aria-checked="true"]');
+  function syncToolbar(split) {
+    const root = document.documentElement;
+    const open = /#[^/]+\/./.test(location.hash);
+    const hide = root.hasAttribute("data-cl-tbauto") && !isSelected() && (split || !open);
+    if (hide === root.hasAttribute("data-cl-tbhide")) return;
+    if (hide) root.setAttribute("data-cl-tbhide", ""); else root.removeAttribute("data-cl-tbhide");
+    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  }
+  let lastSplit = false;
+  const resync = () => { syncToolbar(lastSplit); schedule(); };
+  for (const type of ["click", "keyup"]) {
+    document.addEventListener(type, () => { setTimeout(resync, 0); setTimeout(resync, 150); }, true);
+  }
+  new MutationObserver(() => syncToolbar(lastSplit))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-cl-tbauto"] });
+
+  // ---- Section headers (Unread, Everything else ...) -----------------------
+  // Found by their count text ("1–50 of 1,284"), outside the toolbar and rows.
+  const COUNT = /^\s*[\d.,]+\s*[–-]\s*[\d.,]+\s+\S{1,4}\s+[\d.,]+\s*$/;
+  function markSections(list) {
+    if (!list) return;
+    const lw = rect(list).width;
+    const walker = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      if (!COUNT.test(t.nodeValue)) continue;
+      const el = t.parentElement;
+      if (!el || el.closest('[gh="mtb"], tr.zA, [data-cl-toolbar]')) continue;
+      let head = el;
+      while (head.parentElement && head.parentElement !== list && rect(head).width < lw * 0.85) head = head.parentElement;
+      const h = rect(head).height;
+      if (h < 24 || h > 110) continue;
+      if (!head.hasAttribute("data-cl-section")) head.setAttribute("data-cl-section", "");
+      if (!el.hasAttribute("data-cl-seccount")) el.setAttribute("data-cl-seccount", "");
+    }
+  }
+
+  // ---- Left app rail (Mail, Chat, Meet): Gmail's blue tint to theme grey ---
+  const isGmailBlue = (c) => {
+    const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(c);
+    if (!m || (m[4] !== undefined && +m[4] < 0.3)) return false;
+    const [r, g, b] = [+m[1], +m[2], +m[3]];
+    return b >= 235 && b - r >= 20 && b - g >= 6 && r < 240;
+  };
+  function tintRail() {
+    const hits = new Set();
+    for (const y of [90, 120, 150, 180, 210, 240, 270, 300]) {
+      for (const el of document.elementsFromPoint(36, y)) {
+        if (el === document.body || el === document.documentElement) break;
+        const r = rect(el);
+        if (r.left > 80 || r.width > 90) continue;
+        for (const n of [el, ...el.querySelectorAll("*")]) {
+          if (!hits.has(n) && isGmailBlue(getComputedStyle(n).backgroundColor)) hits.add(n);
+        }
+      }
+    }
+    for (const n of hits) if (!n.hasAttribute("data-cl-tint")) n.setAttribute("data-cl-tint", "");
+  }
+  // Side panel header outside the Calendar frame: Google blue to theme text.
+  function blueToText(side) {
+    for (const el of side.querySelectorAll("*")) {
+      if (el.tagName === "IFRAME" || el.hasAttribute("data-cl-blue")) continue;
+      const m = /rgba?\((\d+), (\d+), (\d+)/.exec(getComputedStyle(el).color);
+      if (m && +m[3] >= 150 && m[3] - m[1] >= 80 && m[3] - m[2] >= 30) el.setAttribute("data-cl-blue", "");
+    }
+  }
+  let slowAt = 0;
+
   let found = { split: false, side: false };
   let scheduled = false;
   function update() {
@@ -181,7 +269,15 @@
     else if (main && visible(main)) placeToolbar(main, null, side);
     alignBottoms([split ? split.list : main, split ? split.read : null, side].filter(Boolean));
     found = { split: !!split, side: !!side };
+    lastSplit = !!split;
+    syncToolbar(lastSplit);
     repaintPage();
+    if (performance.now() - slowAt > 1000) {
+      slowAt = performance.now();
+      markSections(split ? split.list : main);
+      tintRail();
+      if (side) blueToText(side);
+    }
     document.documentElement.setAttribute("data-cl-panes", (split ? "split" : "single") + (side ? " side" : ""));
   }
   // Lay out on the next frame (at most every 80 ms), so the cards are in place
@@ -203,6 +299,7 @@
     row.setAttribute("data-cl-open", "");
   }, true);
   window.addEventListener("hashchange", () => {
+    setTimeout(resync, 0);
     // Back on a plain folder view: nothing is open any more.
     if (!/#[^/]+\/./.test(location.hash)) {
       for (const r of document.querySelectorAll("tr.zA[data-cl-open]")) r.removeAttribute("data-cl-open");

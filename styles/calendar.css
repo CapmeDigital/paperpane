@@ -85,3 +85,53 @@ html[data-cl-embedded][data-cl-on] [data-cl-scroller]::after {
   display: block;
   height: 85vh;
 }
+
+/* ---------- v0.8.1: header and footer ---------- */
+/* Google blue texts and icons (date picker, links) in the theme's colours */
+html[data-cl-embedded][data-cl-on] [data-cl-blue] {
+  color: var(--cl-text) !important;
+}
+html[data-cl-embedded][data-cl-on] svg[data-cl-blue],
+html[data-cl-embedded][data-cl-on] [data-cl-blue] svg {
+  fill: currentColor !important;
+}
+/* Today: a small pill */
+html[data-cl-embedded][data-cl-on] [data-cl-today] {
+  height: 30px !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  padding: 0 14px !important;
+  border-radius: 15px !important;
+  border: 1.5px solid color-mix(in srgb, var(--cl-text) 16%, transparent) !important;
+  background: var(--cl-bg) !important;
+  box-shadow: none !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: var(--cl-text) !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-today] * {
+  font-size: 13.5px !important;
+  border: none !important;
+  box-shadow: none !important;
+  height: auto !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-today]:hover {
+  background: var(--cl-hover) !important;
+}
+/* Footer (Create event): white like the card, a thin line above */
+html[data-cl-embedded][data-cl-on] [data-cl-foot] {
+  background: var(--cl-bg) !important;
+  border-top: 1px solid var(--cl-line) !important;
+}
+html[data-cl-embedded][data-cl-on] [data-cl-foot] :is(span, div, a, button) {
+  color: var(--cl-text) !important;
+}
+
+/* Scrollbars: thin, visible only on hover */
+html[data-cl-embedded][data-cl-on] * {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+html[data-cl-embedded][data-cl-on] *:hover {
+  scrollbar-color: color-mix(in srgb, var(--cl-text) 22%, transparent) transparent;
+}

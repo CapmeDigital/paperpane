@@ -77,3 +77,7 @@ composeToggle.addEventListener("change", () => chrome.storage.local.set({ compos
 const senderToggle = document.getElementById("senderLine");
 chrome.storage.local.get({ senderLine: true }, (s) => { senderToggle.checked = s.senderLine !== false; });
 senderToggle.addEventListener("change", () => chrome.storage.local.set({ senderLine: senderToggle.checked }));
+
+const toolbarToggle = document.getElementById("toolbarAuto");
+chrome.storage.local.get({ toolbarAuto: true }, (s) => { toolbarToggle.checked = s.toolbarAuto !== false; });
+toolbarToggle.addEventListener("change", () => chrome.storage.local.set({ toolbarAuto: toolbarToggle.checked }));
