@@ -308,7 +308,25 @@
     alignBottoms([split ? split.list : main, split ? split.read : null, side].filter(Boolean));
     found = { split: !!split, side: !!side };
     lastSplit = !!split;
-    if (!document.documentElement.hasAttribute("data-cl-tbhide")) markToolbarRow(split ? split.list : main, split ? split.read : null);
+    {
+      // The toolbar row must be measured while visible. If it is hidden but
+      // not marked yet (page load, or Gmail rebuilt it), show it for one
+      // synchronous measurement; nothing is painted in between.
+      const root = document.documentElement;
+      const tb = document.querySelector('[gh="mtb"]');
+      const row = document.querySelector("[data-cl-tbrow]");
+      const listEl = split ? split.list : main, readEl = split ? split.read : null;
+      if (!root.hasAttribute("data-cl-tbhide")) markToolbarRow(listEl, readEl);
+      else if (tb && (!row || !row.contains(tb))) {
+        root.removeAttribute("data-cl-tbhide");
+        markToolbarRow(listEl, readEl);
+        root.setAttribute("data-cl-tbhide", "");
+        if (document.querySelector("[data-cl-tbrow]")) {
+          requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+          setTimeout(schedule, 0);
+        }
+      }
+    }
     syncToolbar(lastSplit);
     repaintPage();
     if (performance.now() - slowAt > 1000) {
