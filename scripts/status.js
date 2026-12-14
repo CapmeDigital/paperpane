@@ -1,4 +1,4 @@
-// Clean Light for Gmail: status and layout info for the popup.
+// Paperpane: status and layout info for the popup.
 // Counts which Gmail building blocks the styles find, and on request describes
 // the page structure: tag names, classes, roles and data attribute names.
 // It never includes text, addresses or other content from emails.

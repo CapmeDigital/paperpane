@@ -1,4 +1,4 @@
-/* Clean Light for Gmail, minimal edition: visual changes only.
+/* Paperpane: visual changes only.
    Every rule starts with html[data-cl-on], so the switch in the toolbar popup
    turns the whole look on and off. If Google renames one of Gmail's short
    class names, only that rule stops applying; the popup shows what is found. */

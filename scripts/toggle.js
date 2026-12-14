@@ -1,4 +1,4 @@
-// Clean Light for Gmail: on/off switch and theme.
+// Paperpane: on/off switch and theme.
 // Every style rule only applies while <html> carries data-cl-on; the theme
 // is data-cl-theme . Both settings live in
 // chrome.storage.local on this computer.

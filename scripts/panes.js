@@ -1,4 +1,4 @@
-// Clean Light for Gmail: three separate cards (mail list, open mail, side panel).
+// Paperpane: three separate cards (mail list, open mail, side panel).
 // Finds Gmail's panes by their position on the page and marks them with
 // data attributes; CSS draws the cards. Uses sizes and positions only.
 (() => {

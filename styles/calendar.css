@@ -1,4 +1,4 @@
-/* Clean Light for Gmail, minimal edition: Calendar side panel inside Gmail.
+/* Paperpane: Calendar side panel inside Gmail.
    Every rule is scoped to html[data-cl-embedded][data-cl-on], so
    calendar.google.com itself keeps its normal look. */
 

@@ -9,7 +9,7 @@ let tabId = null;
 function showState(on) {
   toggle.checked = on;
   const v = "v" + chrome.runtime.getManifest().version;
-  state.textContent = (on ? "On: Gmail uses the Clean Light look." : "Off: Gmail looks like normal.") + " " + v;
+  state.textContent = (on ? "On: Gmail uses the Paperpane look." : "Off: Gmail looks like normal.") + " " + v;
 }
 
 const THEMES = new Set(["slate", "graphite", "stone", "navy", "teal", "paper"]);
@@ -62,7 +62,7 @@ copyBtn.addEventListener("click", () => {
       const info = { gmail, calendar: s.calendarStatus ? s.calendarStatus.layout : null, agenda: s.calendarStatus ? s.calendarStatus.agenda : null };
       try {
         await navigator.clipboard.writeText(JSON.stringify(info));
-        copyNote.textContent = "Copied. Paste it into the chat. It holds only class names and sizes.";
+        copyNote.textContent = "Copied. Paste it into a GitHub issue. It holds only class names and sizes.";
       } catch (e) {
         copyNote.textContent = "Copying failed. Click the button once more.";
       }

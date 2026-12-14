@@ -1,4 +1,4 @@
-// Clean Light for Gmail: quick folders next to the search bar.
+// Paperpane: quick folders next to the search bar.
 // Shows Inbox, Drafts and Spam with the counts Gmail already shows in its
 // menu. A click only changes Gmail's own address (#inbox ...).
 // Nothing is read from emails, nothing is stored or sent.

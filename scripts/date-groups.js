@@ -1,4 +1,4 @@
-// Clean Light for Gmail: date group headers.
+// Paperpane: date group headers.
 // Reads only the date shown on each row of the list and marks the first row
 // of each day with data attributes. The headers themselves are drawn by CSS.
 // No network requests, no mail content, no storage.

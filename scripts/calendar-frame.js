@@ -1,4 +1,4 @@
-// Clean Light for Gmail: Calendar side panel.
+// Paperpane: Calendar side panel.
 // Runs only when Google Calendar is shown inside another page, such as the
 // side panel in Gmail; the full calendar.google.com site stays untouched.
 // It marks event chips, remembers each chip's own colour for the side bar and

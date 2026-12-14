@@ -1,4 +1,4 @@
-// Clean Light for Gmail: new email in the centre card.
+// Paperpane: new email in the centre card.
 // When "Write in the centre card" is on (popup), Gmail's new-message window
 // is placed over the open-mail card instead of floating at the bottom right.
 // Replies already open inside the mail in Gmail and are left alone.
