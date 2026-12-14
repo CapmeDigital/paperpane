@@ -230,30 +230,50 @@
     for (const head of [...heads]) {
       const cls = typeof head.className === "string" && head.className.trim();
       if (!cls) continue;
-      for (const twin of list.getElementsByClassName(cls)) {
-        if (twin.className === head.className && !twin.closest("tr.zA")) heads.add(twin);
+      const first = cls.split(/\s+/)[0], hh = rect(head).height;
+      for (const twin of list.getElementsByClassName(first)) {
+        if (twin.tagName === head.tagName && !twin.closest("tr.zA") && Math.abs(rect(twin).height - hh) < 14 && twin.textContent.trim().length < 60) heads.add(twin);
       }
     }
     for (const head of heads) if (!head.hasAttribute("data-cl-section")) head.setAttribute("data-cl-section", "");
     markEmpty(list, lw);
   }
 
-  // Empty section ("You have read all messages"): Gmail's empty-list cell,
-  // or a short text block that directly follows a section header and holds
-  // no mail rows. Only the text's own element is marked.
+  // Empty section ("You have read all messages"): Gmail's empty-list cell, or
+  // a short centred text in the list that is neither a mail nor a header. The
+  // header right above it gets the quiet section style as well.
   function markEmpty(list, lw) {
+    const lr = rect(list);
     const found = new Set(list.querySelectorAll("td.TC"));
-    for (const head of list.querySelectorAll("[data-cl-section]")) {
-      let next = head.nextElementSibling;
-      for (let up = head; !next && up.parentElement && up.parentElement !== list; up = up.parentElement) next = up.parentElement.nextElementSibling;
-      if (!next || next.hasAttribute("data-cl-section") || next.querySelector("tr.zA, [data-cl-section]")) continue;
-      const text = next.textContent.trim();
-      if (text.length < 8 || text.length > 140) continue;
-      let el = next;
-      while (el.children.length === 1 && el.firstElementChild.textContent.trim() === text) el = el.firstElementChild;
-      if (rect(el).width >= lw * 0.5) found.add(el);
+    const walker = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const text = t.nodeValue.trim();
+      if (text.length < 15 || text.length > 140) continue;
+      const el = t.parentElement;
+      if (!el || el.closest("tr.zA, [data-cl-section], [data-cl-tbrow], [gh='mtb']")) continue;
+      const r = rect(el);
+      if (!r.width || r.height > 80) continue;
+      const range = document.createRange(); range.selectNodeContents(t);
+      const tr = range.getBoundingClientRect();
+      const centred = Math.abs((tr.left - lr.left) - (lr.right - tr.right)) < 40 && tr.width < lr.width * 0.95;
+      if (centred || getComputedStyle(el).textAlign === "center") found.add(el);
     }
-    for (const el of found) if (!el.hasAttribute("data-cl-empty")) el.setAttribute("data-cl-empty", "");
+    for (const el of found) {
+      // Gmail's empty-folder cell gets the envelope, "all read" the check.
+      const kind = el.matches("td.TC") ? "folder" : "done";
+      if (el.getAttribute("data-cl-empty") !== kind) el.setAttribute("data-cl-empty", kind);
+      // The header above: the nearest earlier sibling (on the way up) that
+      // is a short block without mail rows.
+      for (let up = el; up && up !== list; up = up.parentElement) {
+        const prev = up.previousElementSibling;
+        if (!prev) continue;
+        const h = rect(prev).height;
+        if (h >= 30 && h <= 90 && !prev.querySelector("tr.zA") && prev.textContent.trim().length < 40) {
+          if (!prev.hasAttribute("data-cl-section")) prev.setAttribute("data-cl-section", "");
+        }
+        break;
+      }
+    }
   }
 
   // ---- Left app rail (Mail, Chat, Meet): Gmail's blue tint to theme grey ---

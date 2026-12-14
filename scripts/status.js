@@ -104,6 +104,8 @@
         }) };
       })(),
       sections: [...document.querySelectorAll("[data-cl-section]")].slice(0, 3).map((e) => describe(e, 3, { n: 20 })),
+      sectionParents: (() => { const h = document.querySelector("[data-cl-section]"); return h ? { self: ancestors(h, 6), siblings: [...h.parentElement.children].slice(0, 8).map((c) => describe(c, 2, { n: 12 })) } : null; })(),
+      empty: [...document.querySelectorAll("[data-cl-empty]")].slice(0, 2).map((e) => ({ el: describe(e, 1, { n: 3 }), parents: ancestors(e, 5) })),
       tint: [...document.querySelectorAll("[data-cl-tint]")].slice(0, 3).map((e) => describe(e, 1, { n: 4 }))
     };
   }
