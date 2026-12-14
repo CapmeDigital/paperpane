@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Paperpane for Gmail",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "description": "A calm, minimal look for Gmail. Clean cards, date groups and six business themes. Visual changes only, your mail is never read.",
   "permissions": [
     "storage"

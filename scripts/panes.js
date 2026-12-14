@@ -235,6 +235,25 @@
       }
     }
     for (const head of heads) if (!head.hasAttribute("data-cl-section")) head.setAttribute("data-cl-section", "");
+    markEmpty(list, lw);
+  }
+
+  // Empty section ("You have read all messages"): Gmail's empty-list cell,
+  // or a short text block that directly follows a section header and holds
+  // no mail rows. Only the text's own element is marked.
+  function markEmpty(list, lw) {
+    const found = new Set(list.querySelectorAll("td.TC"));
+    for (const head of list.querySelectorAll("[data-cl-section]")) {
+      let next = head.nextElementSibling;
+      for (let up = head; !next && up.parentElement && up.parentElement !== list; up = up.parentElement) next = up.parentElement.nextElementSibling;
+      if (!next || next.hasAttribute("data-cl-section") || next.querySelector("tr.zA, [data-cl-section]")) continue;
+      const text = next.textContent.trim();
+      if (text.length < 8 || text.length > 140) continue;
+      let el = next;
+      while (el.children.length === 1 && el.firstElementChild.textContent.trim() === text) el = el.firstElementChild;
+      if (rect(el).width >= lw * 0.5) found.add(el);
+    }
+    for (const el of found) if (!el.hasAttribute("data-cl-empty")) el.setAttribute("data-cl-empty", "");
   }
 
   // ---- Left app rail (Mail, Chat, Meet): Gmail's blue tint to theme grey ---
