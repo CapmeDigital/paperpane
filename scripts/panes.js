@@ -312,6 +312,52 @@
       if (m && +m[3] >= 150 && m[3] - m[1] >= 80 && m[3] - m[2] >= 30) el.setAttribute("data-cl-blue", "");
     }
   }
+  // ---- Band above the cards (Spam, search): filter chips and notice bar ---
+  // Everything between the top of the side card (or the search bar) and the
+  // top of the list card, across both mail cards. Found by position only.
+  function styleBand(list, read, side) {
+    if (!list) return;
+    const l = rect(list), right = read ? rect(read).right : l.right;
+    const search = document.querySelector('form[role="search"]');
+    const top = Math.max(search ? rect(search).bottom : 0, side ? rect(side).top : 0);
+    if (l.top - top < 30) return;
+    const seen = new Set();
+    for (let y = top + 4; y < l.top - 2; y += 10) {
+      for (let x = l.left + 10; x < right - 10; x += 60) {
+        for (const el of document.elementsFromPoint(x, y)) {
+          if (seen.has(el) || el === document.body || el === document.documentElement) continue;
+          seen.add(el);
+        }
+      }
+    }
+    const bandW = right - l.left;
+    for (const el of seen) {
+      if (el.closest("[data-cl-pane], [data-cl-tbrow], #cl-quick, header, [role='banner']")) continue;
+      const r = rect(el);
+      if (r.top < top - 4 || r.bottom > l.top + 4 || r.height < 6) continue;
+      const cs = getComputedStyle(el);
+      const bg = cs.backgroundColor;
+      const painted = bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent";
+      // The notice bar: a wide painted strip.
+      if (painted && r.width >= bandW * 0.7 && r.height >= 24 && r.height <= 80) {
+        if (!el.hasAttribute("data-cl-notice")) el.setAttribute("data-cl-notice", "");
+        continue;
+      }
+      // Wide painted wrappers in the band lose their colour.
+      if (painted && r.width >= bandW * 0.7 && !el.hasAttribute("data-cl-page")) el.setAttribute("data-cl-page", "");
+    }
+    for (const el of seen) {
+      const r = rect(el);
+      if (r.top < top - 4 || r.bottom > l.top + 4) continue;
+      for (const b of [el, ...el.querySelectorAll("*")]) {
+        if (b.closest("[data-cl-pane], #cl-quick")) continue;
+        const br = rect(b), bs = getComputedStyle(b);
+        if (b.matches("[role='button'], button") && br.height >= 26 && br.height <= 48 && br.width < 260 && parseFloat(bs.borderTopWidth) > 0 && !b.hasAttribute("data-cl-filter")) b.setAttribute("data-cl-filter", "");
+        const m = /rgba?\((\d+), (\d+), (\d+)/.exec(bs.color);
+        if (m && +m[3] >= 150 && m[3] - m[1] >= 80 && !b.hasAttribute("data-cl-bandlink")) b.setAttribute("data-cl-bandlink", "");
+      }
+    }
+  }
   let slowAt = 0;
 
   let found = { split: false, side: false };
@@ -373,6 +419,7 @@
       markSections(split ? split.list : main);
       tintRail();
       if (side) blueToText(side);
+      styleBand(split ? split.list : main, split ? split.read : null, side);
     }
     document.documentElement.setAttribute("data-cl-panes", (split ? "split" : "single") + (side ? " side" : ""));
   }
