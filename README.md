@@ -1,5 +1,7 @@
 # Paperpane for Gmail
 
+[![Human test](https://gategoat.com/badges/-MBg8_1dvUvBqaVhR9H1rrzSqRUAT1kZ2Ooqr6f3wWs/badge.svg)](https://gategoat.com/badges/-MBg8_1dvUvBqaVhR9H1rrzSqRUAT1kZ2Ooqr6f3wWs)
+
 A calm, minimal look for Gmail.
 
 Paperpane is an open-source Chrome extension that gives Gmail a quieter, more
